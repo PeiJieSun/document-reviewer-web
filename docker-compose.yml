@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # 前端 Next.js 应用
+  frontend:
+    build:
+      context: ./web-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./web-frontend:/app
+      - /app/node_modules # 隔离 node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - api
+    networks:
+      - doc-reviewer-net
+
+  # 后端 Express.js API
+  api:
+    build:
+      context: ./api-server
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./api-server:/app
+      - /app/node_modules # 隔离 node_modules
+    environment:
+      - NODE_ENV=development
+      - MONGO_URI=mongodb://mongo:27017/doc-reviewer
+    depends_on:
+      - mongo
+    networks:
+      - doc-reviewer-net
+
+  # MongoDB 数据库
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - doc-reviewer-net
+
+networks:
+  doc-reviewer-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
+
